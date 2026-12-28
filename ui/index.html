@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SentinelTrace AI — Agentic Fraud Investigation</title>
+<link rel="stylesheet" href="/ui/styles.css" />
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="logo">◈</span>
+    <div>
+      <h1>SentinelTrace AI</h1>
+      <p class="sub">Agentic Fraud Investigation Assistant</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <label class="toggle"><input type="checkbox" id="interviewMode" />
+      <span>Interview / Recruiter Mode</span></label>
+    <span id="health" class="health">…</span>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT: input -->
+  <section class="panel input-panel">
+    <h2>Flagged Transaction</h2>
+    <div id="presets" class="presets"><em>loading presets…</em></div>
+    <label>KYC simulation mode
+      <select id="kycMode">
+        <option value="auto">auto (from user record)</option>
+        <option value="MATCH">force MATCH</option>
+        <option value="MISMATCH">force MISMATCH</option>
+        <option value="PENDING">force PENDING (offline KYC)</option>
+      </select>
+    </label>
+    <textarea id="payload" spellcheck="false" rows="14"></textarea>
+    <button id="run" class="primary">▶ Run Investigation</button>
+    <div id="interviewHints" class="interview-hints hidden">
+      <h3>Why this design? (recruiter notes)</h3>
+      <ul>
+        <li><b>Deterministic triage first</b> — cheap rules route volume; LLM never sees every alert (cost/latency).</li>
+        <li><b>12x velocity breakout</b> — ₹400 "test" txns are a known ATO probe; low value ≠ low risk.</li>
+        <li><b>Policy &gt; KYC</b> — a biometric match proves <i>who</i>, not that a statutory rule is satisfied.</li>
+        <li><b>Missing data ≠ clean</b> — null history caps confidence and forces step-up, never "no fraud".</li>
+        <li><b>Guardrails</b> — parameterized SQL only, Pydantic schemas, banned-phrase lint on all output.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- RIGHT: report -->
+  <section class="panel report-panel">
+    <div id="empty" class="empty">
+      <p>Select a preset or paste a transaction payload, then run an investigation.</p>
+    </div>
+    <div id="report" class="hidden">
+      <div class="verdict-row">
+        <span id="verdictBadge" class="badge">—</span>
+        <span id="tierBadge" class="badge tier">—</span>
+        <span id="dataBadge" class="badge data">—</span>
+        <span id="overrideBanner" class="override hidden">⚖ POLICY OVERRIDE APPLIED (Government rule &gt; KYC)</span>
+      </div>
+      <div class="meta-row">
+        <div class="meter"><div id="confFill" class="fill"></div></div>
+        <span id="confText">confidence —</span>
+        <span id="latency" class="latency"></span>
+        <span id="llmMode" class="llm"></span>
+      </div>
+      <p id="narrative" class="narrative"></p>
+      <div id="missingFlags" class="missing-flags hidden"></div>
+      <div id="conflicts" class="conflicts hidden"></div>
+
+      <div class="cols">
+        <div class="col">
+          <h3>Facts Evidence <span class="hint" title="Deterministic tool outputs — every fact carries a source table or computed step.">ⓘ</span></h3>
+          <table id="factsTable"><thead><tr><th>Fact</th><th>Value</th><th>Source</th></tr></thead><tbody></tbody></table>
+        </div>
+        <div class="col">
+          <h3>Policy &amp; Statutory Rules <span class="hint" title="Government rules outrank company policy, which outranks KYC, which outranks historical patterns.">ⓘ</span></h3>
+          <div id="policyList"></div>
+        </div>
+      </div>
+
+      <h3>Recommended Next Action</h3>
+      <p id="nextAction" class="action"></p>
+      <p id="disputeNote" class="dispute"></p>
+
+      <h3>Audit Trace Timeline</h3>
+      <ol id="auditTrail" class="trail"></ol>
+    </div>
+  </section>
+</main>
+
+<script src="/ui/app.js"></script>
+</body>
+</html>
